@@ -23,3 +23,18 @@ dados/_pessoais/
 dados/egressos_dti_*.csv
 dados/CONFERENCIA_DTI_*.csv
 dados/matriculas_por_id.csv
+
+# Nomes de alunos (decisão de 17/12/2026): o corpus completo não é publicado.
+# O público é outputs/publico/corpus_painel.csv, com o autor por sigla.
+outputs/corpus_tccs_consolidado*
+outputs/analise/corpus_tccs_analisado*
+outputs/backups/
+outputs/relatorio_*.xlsx
+outputs/relatorio_*.csv
+outputs/relatorio_consolidacao.txt
+dados/canonico/egressos_publico.csv
+
+# Perfil dos egressos: só local até a consulta ao CEP
+dados/canonico/permanencia_agregado.csv
+dados/canonico/ingresso_agregado.csv
+dados/canonico/sexo_proeg.csv

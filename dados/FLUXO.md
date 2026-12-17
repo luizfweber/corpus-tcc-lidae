@@ -29,17 +29,29 @@ Nada em `dados/` é gerado por script; tudo ali é fonte.
 
 | Arquivo | Conteúdo | Quem lê |
 |---|---|---|
-| `egressos_publico.csv` | egressos individuais SEM matrícula (nome, curso, período, título), 1 por pessoa | `dashboard.py` (abas Distribuição, Cobertura, Registros faltantes) |
+| `egressos_agregado.csv` | totais por habilitação, semestre de saída e situação do TCC | `dashboard.py` (Distribuição, Cobertura, Registros faltantes) |
+| `permanencia_agregado.csv` | permanência por habilitação, saídas 2015.1 a 2025.1 | `dashboard.py` (Perfil dos egressos) |
+| `ingresso_agregado.csv` | egressos por ano de ingresso, mesmo recorte | `dashboard.py` (Perfil dos egressos) |
+| `sexo_proeg.csv` | formados por sexo e curso (PROEG) | `dashboard.py` (Perfil dos egressos) |
+| `agregados_meta.json` | data e totais da geração | `dashboard.py` (rodapé e avisos) |
 | `egressos_serie_historica.csv` | egressos acumulados por período/curso; col. `fonte` (PROEG / DTI 2025.2) | referência (PROEG); não lido pelo dashboard desde a migração p/ DTI (10/07/2026) |
 | `egressos_por_curso.csv` | total de egressos por curso | referência (PROEG); não lido pelo dashboard |
 | `egressos_por_ano.csv` | egressos por curso e ano | referência (PROEG); não lido pelo dashboard |
 | `de_para_cursos_proeg.csv` | mapa nome PROEG -> curso_det -> grupo_tcc (escopo do estudo) | referência de normalização |
 
-`egressos_publico.csv` é **gerado** por `gerar_egressos_publico.py` a partir da
-base sensível em `_pessoais/`. Proteção parcial (decisão do responsável,
-10/07/2026): nome/curso/período/título são públicos; **matrícula e histórico de
-matrículas NÃO entram**. Deduplica por matrícula (quem tem 2 títulos conta como
-1 egresso). Rode o gerador de novo quando chegar base nova da DTI.
+Os cinco arquivos de totais são **gerados** por `gerar_agregados_dti.py`. Nenhuma
+linha é uma pessoa (decisão do coordenador, 17/12/2026). Rode de novo a cada
+importação do corpus ou base nova da DTI.
+
+O perfil (permanência, ingresso e sexo) não é versionado até a consulta ao CEP.
+
+O painel lê `outputs/publico/corpus_painel.csv`, com o autor por sigla, gerado por
+`gerar_corpus_publico.py` depois de `analise_corpus.py`. O corpus com nomes, os
+backups e os relatórios ficam só no Drive (ver `.gitignore`).
+
+A lista com nomes virou `_pessoais/egressos_interno.csv`, gerada por
+`gerar_egressos_publico.py`. É de uso interno e alimenta a planilha da equipe
+(`gerar_base_aluno.py`). **Nunca publicar.**
 
 ## Corpus de TCCs (fonte + derivado)
 

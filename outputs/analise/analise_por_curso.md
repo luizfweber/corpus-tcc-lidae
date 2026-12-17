@@ -1,6 +1,6 @@
 # Análise temática por curso, em camadas, LIDAE/UFRR
 
-Corpus: 344 TCCs. Tratamento conforme o N de cada curso (LDA · descritivo · listagem). Exploratório, não censitário.
+Corpus: 348 TCCs. Tratamento conforme o N de cada curso (LDA · descritivo · listagem). Exploratório, não censitário.
 
 
 ## 🟢 Camada LDA (N suficiente para sub-temas)
@@ -35,18 +35,18 @@ Corpus: 344 TCCs. Tratamento conforme o N de cada curso (LDA · descritivo · li
    - id 36 (2019): ATRIBUIÇÕES DO COORDENADOR PEDAGÓGICO NAS ESCOLAS MUNICIPAIS DE BOA VISTA-RR: UMA ANÁLISE 
 
 
-### História, 130 TCCs · LDA intra-curso (K=2)
-*Seleção de K por estabilidade entre 8 seeds, K2: ARI=0.54 · K3: ARI=0.27 · K4: ARI=0.22. Escolhido K=2 (ARI=0.54).*
+### História, 134 TCCs · LDA intra-curso (K=2)
+*Seleção de K por estabilidade entre 8 seeds, K2: ARI=0.68 · K3: ARI=0.28 · K4: ARI=0.25. Escolhido K=2 (ARI=0.68).*
 
-**Sub-tema 1** (62 TCCs), historia, educacao, indigenas, roraima, vista, analise, indigena, cultura, formacao, processo
+**Sub-tema 1** (67 TCCs), roraima, regiao, branco, territorio, amazonia, vista, estado, federal, processo, nacional
+   - id 270 (2016): O JORNAL BOA VISTA: porta-voz dos projetos desenvolvidos no Território de Roraima no perío
+   - id 288 (2013): SÃO JOÃO DA BALIZA: DE VILA À CIDADE de 1974 a 1985
+   - id 258 (2016): A RODOVIA PERIMETRAL NORTE: OBJETIVOS E IMPACTOS DA SUA CONSTRUÇÃO NO TERRITÓRIO FEDERAL D
+
+**Sub-tema 2** (67 TCCs), historia, educacao, indigenas, roraima, vista, analise, indigena, mulheres, formacao, processo
    - id 317 (2024): EDUCAÇÃO PATRIMONIAL NO ENSINO DE HISTÓRIA: O TRANSFORMAR DA DOCÊNCIA POR MEIO DO PROJETO 
    - id 208 (2025): MEMÓRIAS QUE RESISTEM: A REPRESENTAÇÃO DAS MULHERES INDÍGENAS NAS CARTAS DO PROJETO “MULHE
-   - id 161 (2021): PATRIMÔNIO CULTURAL: A IMPORTÂNCIA DO FESTIVAL DO BEIJU (2005 - 2019) COMO VALORIZAÇÃO HIS
-
-**Sub-tema 2** (68 TCCs), roraima, regiao, territorio, branco, amazonia, estado, vista, federal, processo, nacional
-   - id 270 (2016): O JORNAL BOA VISTA: porta-voz dos projetos desenvolvidos no Território de Roraima no perío
-   - id 258 (2016): A RODOVIA PERIMETRAL NORTE: OBJETIVOS E IMPACTOS DA SUA CONSTRUÇÃO NO TERRITÓRIO FEDERAL D
-   - id 273 (2016): A RODOVIA PERIMETRAL NORTE: OBJETIVOS E IMPACTOS DA SUA CONSTRUÇÃO NO TERRITÓRIO FEDERAL D
+   - id 170 (2022): A REPRESENTAÇÃO DOS PATRIMÔNIOS CULTURAIS DE BOA VISTA (RR) NAS FOTOGRAFIAS DO LIVRO DIDÁT
 
 
 
@@ -55,7 +55,7 @@ Corpus: 344 TCCs. Tratamento conforme o N de cada curso (LDA · descritivo · li
 ### Música, 27 TCCs · descritivo (sem LDA)
 *N insuficiente para modelagem de tópicos; reporta-se a frequência documental dos termos e a lista de trabalhos.*
 
-**Termos mais recorrentes (nº de TCCs):** musica (25), musical (20), vista (19), educacao (17), contexto (15), roraima (15), analise (14), praticas (14), alem (14), pratica (13), musicais (12), atraves (12), formacao (12), resultados (12), bibliografica (11)
+**Termos mais recorrentes (nº de TCCs):** musica (25), musical (20), vista (19), educacao (17), contexto (15), roraima (15), praticas (14), alem (14), analise (14), pratica (13), musicais (12), atraves (12), formacao (12), resultados (12), entrevistas (11)
 
 **Trabalhos:**
    - id 92 (2017): O EMPRÉSTIMO MODAL RECORRENTE NO POP ROCK DOS ANOS 1980
@@ -89,7 +89,7 @@ Corpus: 344 TCCs. Tratamento conforme o N de cada curso (LDA · descritivo · li
 ### Matemática, 15 TCCs · descritivo (sem LDA)
 *N insuficiente para modelagem de tópicos; reporta-se a frequência documental dos termos e a lista de trabalhos.*
 
-**Termos mais recorrentes (nº de TCCs):** problema (14), atividade (14), acoes (14), situacoes (14), teoria (14), galperin (13), estudantes (13), resolucao (13), fundamental (11), matematica (11), processo (11), analisar (10), formacao (10), conteudo (10), mentais (10)
+**Termos mais recorrentes (nº de TCCs):** acoes (14), atividade (14), teoria (14), problema (14), situacoes (14), estudantes (13), galperin (13), resolucao (13), fundamental (11), processo (11), matematica (11), mentais (10), formacao (10), conteudo (10), analisar (10)
 
 **Trabalhos:**
    - id 4 (2016): A APRENDIZAGEM DA ATIVIDADE DE SITUAÇÕES PRO-BLEMA EM SISTEMA DE EQUAÇÕES LINEARES FUNDA-M
@@ -111,7 +111,7 @@ Corpus: 344 TCCs. Tratamento conforme o N de cada curso (LDA · descritivo · li
 ### Ciências Biológicas, 25 TCCs · descritivo (sem LDA)
 *N insuficiente para modelagem de tópicos; reporta-se a frequência documental dos termos e a lista de trabalhos.*
 
-**Termos mais recorrentes (nº de TCCs):** roraima (15), resultados (13), vista (13), pode (11), importancia (11), analise (10), estado (9), estudos (9), tambem (9), atraves (9), quanto (8), genero (8), processo (8), tres (8), amostras (8)
+**Termos mais recorrentes (nº de TCCs):** roraima (15), resultados (13), vista (13), pode (11), importancia (11), analise (10), estudos (9), estado (9), tambem (9), atraves (9), quanto (8), genero (8), tres (8), processo (8), amostras (8)
 
 **Trabalhos:**
    - id 282 (2007): PESQUISA DO VÍRUS DENGUE EM LARVAS DE Aedes aegypti E SUA DINÂMICA DE INFESTAÇÃO EM UM BAI

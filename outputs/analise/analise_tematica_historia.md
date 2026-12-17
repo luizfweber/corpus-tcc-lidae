@@ -1,8 +1,8 @@
 # Análise temática: História (LIDAE/UFRR)
 
-> Leitura descritiva e exploratória dos 130 TCCs do curso de História, a partir de
+> Leitura descritiva e exploratória dos 134 TCCs do curso de História, a partir de
 > título, resumo e palavras-chave. Fonte: cadastro dos TCCs realizado pelos
-> pesquisadores do NECPF. Atualizada após as catalogações de 26/06, 07/07 e 01/09/2026.
+> pesquisadores do NECPF. Atualizada após as catalogações de 26/06, 07/07, 01/09 e 12/12/2026.
 >
 > Natureza da análise: agrupamento por leitura, é indício e não classificação
 > fechada; os eixos podem se sobrepor.
@@ -21,7 +21,7 @@ contagem de termos. O passo a passo:
 4. Agrupamento indutivo: os eixos emergiram do agrupamento.
 5. Nomeação de cada grupo.
 
-Com 130 TCCs, o curso comportaria uma LDA intra-curso. A leitura humana, porém,
+Com 134 TCCs, o curso comportaria uma LDA intra-curso. A leitura humana, porém,
 capta nuances que o modelo dilui. A LDA está suspensa no painel desde 09/10/2026. É
 interpretativa: outro leitor poderia agrupar de forma diferente. Indício, não
 classificação fechada (análise exploratória).
@@ -36,11 +36,11 @@ indígenas, Boa Vista, território, análise, migração.
 
 ## Eixos temáticos
 
-### Eixo 1: Ensino de História e formação docente (23 TCCs)
+### Eixo 1: Ensino de História e formação docente (24 TCCs)
 Livro didático, avaliação, estágio, patrimônio no ensino, cultura digital (reels),
 relações étnico-raciais e história regional na escola.
 ids: 160, 167, 170, 172, 178, 183, 185, 195, 198, 199, 201, 204, 220, 224, 253,
-259, 260, 267, 271, 275, 310, 313, 317
+259, 260, 267, 271, 275, 310, 313, 317, 347
 
 ### Eixo 2: Política, território e geopolítica (22 TCCs)
 Território Federal do Rio Branco, regime militar, BR-174 e Perimetral Norte,
@@ -64,23 +64,24 @@ Ordens e missões beneditinas, Igreja Católica na ditadura, pentecostalismo e
 neopentecostalismo, irmandades e candomblé.
 ids: 147, 156, 157, 176, 177, 181, 182, 222, 226, 228, 298, 307, 325, 340
 
-### Eixo 6: História internacional e historiografia (12 TCCs)
-Amazônia colonial e europeus, Segunda Guerra, César, Escola dos Annales, Israel e
+### Eixo 6: História internacional e historiografia (13 TCCs)
+Amazônia colonial, europeus e escravidão negra, Segunda Guerra, César, Escola dos Annales, Israel e
 Palestina, Venezuela, expedições e viajantes.
-ids: 155, 162, 227, 232, 233, 234, 292, 293, 295, 302, 315, 339
+ids: 155, 162, 227, 232, 233, 234, 292, 293, 295, 302, 315, 339, 350
 
 ### Eixo 7: Gênero, mulheres e violência (11 TCCs)
 História das mulheres, representação feminina, feminicídio, mulheres indígenas.
 ids: 158, 159, 165, 173, 180, 197, 202, 208, 230, 269, 324
 
-### Eixo 8: Educação, trabalho e sociedade (6 TCCs)
-EJA, sindicalismo, inclusão e educação especial, saneamento e neoliberalismo na
+### Eixo 8: Educação, trabalho e sociedade (7 TCCs)
+EJA, educação não formal, sindicalismo, inclusão e educação especial, saneamento e neoliberalismo na
 educação.
-ids: 262, 266, 286, 289, 294, 309
+ids: 262, 266, 286, 289, 294, 309, 349
 
-### Eixo 9: Migração e formação urbana (7 TCCs)
+### Eixo 9: Migração e formação urbana (8 TCCs)
 Migração (maranhense, venezuelana) e formação de bairros e municípios de Roraima.
-ids: 174, 254, 300, 301, 306, 328, 329
+Inclui a destruição do Beiral, em Boa Vista.
+ids: 174, 254, 300, 301, 306, 328, 329, 348
 
 ## Leitura
 
@@ -92,7 +93,7 @@ frente robusta e crescente. Em paralelo, agendas contemporâneas (gênero, rela�
 
 ## Limites
 
-- N igual a 130, mas muito heterogêneo; por eixo os números são menores: indício a
+- N igual a 134, mas muito heterogêneo; por eixo os números são menores: indício a
   confirmar por leitura.
 - Os eixos se sobrepõem (ex.: mulheres indígenas tocam Gênero e Povos indígenas;
   BR-174 toca Território e Povos indígenas).

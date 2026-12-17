@@ -37,29 +37,27 @@ Rolar até a seção **"Egressos × TCCs cadastrados, por curso (ano a ano)"**.
       **Geografia, Química, Física e Artes Visuais em 0%** (ainda sem coleta).
 - [ ] O gráfico "Egressos (DTI) e TCCs coletados, por ano" mostra duas linhas.
 
-## 3. Aba "Registros faltantes" (a mais sensível)
+## 3. Aba "Registros faltantes" (só totais desde 17/12/2026)
 
-- [ ] Aparece o aviso de **proteção parcial** no topo: nome, curso, período e
-      título são públicos; **matrícula e histórico de matrículas ficam
-      protegidos** e não aparecem.
-- [ ] Fluxo: escolher **Curso** → **Ano de saída** → **Semestre**.
-- [ ] A tabela lista **Egresso · Curso/habilitação · Título no sistema (se
-      houver)**. **NÃO deve existir coluna de matrícula.** (Se aparecer
-      matrícula, PARE e avise: é falha de proteção.)
-- [ ] Cada egresso aparece **uma vez** (mesmo quem tem 2 títulos na DTI; os
-      títulos ficam reunidos com " | ").
-- [ ] Há o botão **"Baixar esta lista (CSV)"**.
-- [ ] Ao final, os três números do curso: total de egressos, já catalogados
-      (por nome) e faltantes.
+- [ ] **NÃO deve existir nome nem matrícula de egresso.** Se aparecer, PARE e avise.
+- [ ] Filtros: **Período**, **Curso ou habilitação**, **Ano** e **Semestre**.
+- [ ] No recorte do projeto, sem outros filtros: 1.428 egressos, 248 catalogados,
+      629 só com título na DTI e 551 sem título.
+- [ ] Não aparece o aviso de totais gerados com outro número de TCCs. Se aparecer,
+      rodar `gerar_agregados_dti.py`.
+
+## 3b. Nomes de alunos (desde 17/12/2026)
+
+- [ ] Em todas as abas, o autor do TCC aparece **por sigla** (ex.: M.S.L.).
+- [ ] A aba "Perfil dos egressos" **não aparece** no app público. Ela existe só no
+      computador da equipe, até a consulta ao Comitê de Ética.
 
 ## 4. O que fazer se algo estiver errado
 
 - **Matrícula aparecendo em qualquer aba:** falha grave de LGPD. Avisar
-      imediatamente e não compartilhar a tela/print. (O arquivo público é gerado
-      por `gerar_egressos_publico.py`, que remove matrícula; rodar de novo.)
-- **Aba Registros faltantes diz "Base de egressos não encontrada":** o arquivo
-      `dados/canonico/egressos_publico.csv` não foi publicado. Rodar o gerador e
-      publicar.
+      imediatamente e não compartilhar a tela/print.
+- **Aviso "Totais de egressos não encontrados":** rodar `gerar_agregados_dti.py`
+      e publicar os arquivos de `dados/canonico/`.
 - **Números muito diferentes do esperado:** provável atualização do corpus ou da
       base de egressos. Conferir a data no rodapé dos registros e no Leia-me
       (`dados/LEIA-ME_egressos_DTI.md`).

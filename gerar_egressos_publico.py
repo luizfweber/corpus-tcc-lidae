@@ -11,7 +11,7 @@ arquivo publicado.
 Entrada (sensível, gitignorada):
     dados/_pessoais/egressos_dti_licenciaturas_*.csv   (usa o mais recente)
 Saída (publicável, versionada):
-    dados/canonico/egressos_publico.csv
+    dados/_pessoais/egressos_interno.csv  (uso interno desde 17/12/2026)
 
 Colunas publicadas: grupo_tcc, curso_nome, pessoa_nome, afastamento_permanente,
 titulo. Exclui bacharelado explícito (B). Rode de novo quando chegar base nova
@@ -22,7 +22,9 @@ import pandas as pd
 
 BASE = Path(__file__).parent
 PESSOAIS = BASE / "dados" / "_pessoais"
-SAIDA = BASE / "dados" / "canonico" / "egressos_publico.csv"
+# 17/12/2026: a lista com nomes virou uso INTERNO (pasta gitignorada). O painel
+# usa só os totais de gerar_agregados_dti.py.
+SAIDA = BASE / "dados" / "_pessoais" / "egressos_interno.csv"
 
 PUBLICAS = ["grupo_tcc", "curso_nome", "pessoa_nome",
             "afastamento_permanente", "titulo"]
@@ -55,11 +57,11 @@ def main():
     pub = d[PUBLICAS].copy()
     pub.to_csv(SAIDA, index=False)
     vazou = [c for c in PROTEGIDAS if c in pub.columns]
-    assert not vazou, f"FALHA DE PROTEÇÃO: coluna sensível no arquivo público: {vazou}"
+    assert not vazou, f"FALHA DE PROTEÇÃO: matrícula na lista interna: {vazou}"
     print(f"Fonte:  {fonte.name}  ({n_linhas} linhas)")
     print(f"Saída:  {SAIDA.relative_to(BASE)}  ({n_egressos} egressos distintos "
           f"por matrícula; {n_linhas - n_egressos} linhas eram 2º título da mesma pessoa)")
-    print(f"Colunas publicadas: {PUBLICAS}")
+    print(f"Colunas (uso interno): {PUBLICAS}")
     print(f"Protegidas (fora): {PROTEGIDAS}")
 
 

@@ -1,6 +1,6 @@
 {
-  "gerado_em": "2026-10-09",
-  "n_total": 344,
+  "gerado_em": "2026-12-12",
+  "n_total": 348,
   "cursos": [
     {
       "curso": "Insikiran",
@@ -599,11 +599,11 @@
           16
         ],
         [
-          "processo",
+          "contexto",
           13
         ],
         [
-          "contexto",
+          "processo",
           13
         ],
         [
@@ -639,11 +639,11 @@
           10
         ],
         [
-          "vista",
+          "pedagogica",
           10
         ],
         [
-          "pedagogica",
+          "vista",
           10
         ]
       ],
@@ -871,32 +871,32 @@
     },
     {
       "curso": "História",
-      "n": 130,
+      "n": 134,
       "camada": "lda",
       "top_termos": [
         [
           "roraima",
-          74
-        ],
-        [
-          "analise",
-          63
+          75
         ],
         [
           "historia",
-          63
+          66
+        ],
+        [
+          "analise",
+          65
         ],
         [
           "vista",
-          51
+          54
         ],
         [
           "processo",
-          47
+          48
         ],
         [
           "compreender",
-          44
+          46
         ],
         [
           "estado",
@@ -904,7 +904,7 @@
         ],
         [
           "analisar",
-          37
+          38
         ],
         [
           "brasil",
@@ -919,20 +919,20 @@
           36
         ],
         [
-          "federal",
-          34
+          "atraves",
+          35
         ],
         [
           "tambem",
-          34
+          35
         ],
         [
           "periodo",
-          32
+          34
         ],
         [
-          "atraves",
-          32
+          "federal",
+          34
         ]
       ],
       "tccs": [
@@ -1585,17 +1585,69 @@
           "id": "340",
           "ano": "2019",
           "titulo": "INSTITUTOS CONFESSIONAIS: CONVERGÊNCIA, DIVERGÊNCIA E DESAFIOS NO SÉCULO XXI."
+        },
+        {
+          "id": "347",
+          "ano": "2024",
+          "titulo": "A IMAGEM DE AFRICANOS E AFRODESCENDENTES NO CURRÍCULO E NO LIVRO DIDÁTICO DE HISTÓRIA DO 8o ANO DO ENSINO FUNDAMENTAL"
+        },
+        {
+          "id": "348",
+          "ano": "2019",
+          "titulo": "CARTOGRAFIAS DE UMA MORTE ANUNCIADA: MÍDIA, PODER E DESTRUIÇÃO DO “BEIRAL”"
+        },
+        {
+          "id": "349",
+          "ano": "2019",
+          "titulo": "VIVÊNCIAS EM EDUCAÇÃO NÃO FORMAL NA CASA COMUNITÁRIA RECANTO EM BOA VISTA/RR-2019: ALIANDO AUTONOMIA, SOBREVIVÊNCIA E SUSTENTABILIDADE PARA RESSIGNIFICAR A REALIDADE"
+        },
+        {
+          "id": "350",
+          "ano": "2019",
+          "titulo": "A INSERÇÃO DO NEGRO NA CAPITANIA DO RIO NEGRO: 1755-1778"
         }
       ],
       "lda": {
         "K": 2,
-        "ari": 0.536,
+        "ari": 0.684,
         "diag": {
-          "2": 0.5362614456291926,
-          "3": 0.2688357886927551,
-          "4": 0.22249660431146107
+          "2": 0.683507700875616,
+          "3": 0.2814037396864767,
+          "4": 0.2508449178121661
         },
         "subtemas": [
+          {
+            "termos": [
+              "roraima",
+              "regiao",
+              "branco",
+              "territorio",
+              "amazonia",
+              "vista",
+              "estado",
+              "federal",
+              "processo",
+              "nacional"
+            ],
+            "n": 67,
+            "exemplos": [
+              {
+                "id": "270",
+                "ano": "2016",
+                "titulo": "O JORNAL BOA VISTA: porta-voz dos projetos desenvolvidos no Território de Roraima no período de 1973 a 1979"
+              },
+              {
+                "id": "288",
+                "ano": "2013",
+                "titulo": "SÃO JOÃO DA BALIZA: DE VILA À CIDADE de 1974 a 1985"
+              },
+              {
+                "id": "258",
+                "ano": "2016",
+                "titulo": "A RODOVIA PERIMETRAL NORTE: OBJETIVOS E IMPACTOS DA SUA CONSTRUÇÃO NO TERRITÓRIO FEDERAL DE RORAIMA (1970-1982)"
+              }
+            ]
+          },
           {
             "termos": [
               "historia",
@@ -1605,11 +1657,11 @@
               "vista",
               "analise",
               "indigena",
-              "cultura",
+              "mulheres",
               "formacao",
               "processo"
             ],
-            "n": 62,
+            "n": 67,
             "exemplos": [
               {
                 "id": "317",
@@ -1622,41 +1674,9 @@
                 "titulo": "MEMÓRIAS QUE RESISTEM: A REPRESENTAÇÃO DAS MULHERES INDÍGENAS NAS CARTAS DO PROJETO “MULHERES QUE FAZEM HISTÓRIA, MAS NÃO ESTÃO NOS LIVROS DE HISTÓRIA” (PIBID/UFRR 2022-2024)"
               },
               {
-                "id": "161",
-                "ano": "2021",
-                "titulo": "PATRIMÔNIO CULTURAL: A IMPORTÂNCIA DO FESTIVAL DO BEIJU (2005 - 2019) COMO VALORIZAÇÃO HISTÓRICA E CULTURAL NA COMUNIDADE INDÍGENA TABALASCADA EM RORAIMA"
-              }
-            ]
-          },
-          {
-            "termos": [
-              "roraima",
-              "regiao",
-              "territorio",
-              "branco",
-              "amazonia",
-              "estado",
-              "vista",
-              "federal",
-              "processo",
-              "nacional"
-            ],
-            "n": 68,
-            "exemplos": [
-              {
-                "id": "270",
-                "ano": "2016",
-                "titulo": "O JORNAL BOA VISTA: porta-voz dos projetos desenvolvidos no Território de Roraima no período de 1973 a 1979"
-              },
-              {
-                "id": "258",
-                "ano": "2016",
-                "titulo": "A RODOVIA PERIMETRAL NORTE: OBJETIVOS E IMPACTOS DA SUA CONSTRUÇÃO NO TERRITÓRIO FEDERAL DE RORAIMA (1970-1982)"
-              },
-              {
-                "id": "273",
-                "ano": "2016",
-                "titulo": "A RODOVIA PERIMETRAL NORTE: OBJETIVOS E IMPACTOS DA SUA CONSTRUÇÃO NO TERRITÓRIO FEDERAL DE RORAIMA (1970-1982)"
+                "id": "170",
+                "ano": "2022",
+                "titulo": "A REPRESENTAÇÃO DOS PATRIMÔNIOS CULTURAIS DE BOA VISTA (RR) NAS FOTOGRAFIAS DO LIVRO DIDÁTICO RORAIMA – CONHECENDO NOSSA HISTÓRIA: um olhar sobre a formação da história regional no ensino da educação básica"
               }
             ]
           }
@@ -1693,15 +1713,15 @@
           15
         ],
         [
-          "analise",
-          14
-        ],
-        [
           "praticas",
           14
         ],
         [
           "alem",
+          14
+        ],
+        [
+          "analise",
           14
         ],
         [
@@ -1725,7 +1745,7 @@
           12
         ],
         [
-          "bibliografica",
+          "entrevistas",
           11
         ]
       ],
@@ -1874,7 +1894,7 @@
       "camada": "descritivo",
       "top_termos": [
         [
-          "problema",
+          "acoes",
           14
         ],
         [
@@ -1882,7 +1902,11 @@
           14
         ],
         [
-          "acoes",
+          "teoria",
+          14
+        ],
+        [
+          "problema",
           14
         ],
         [
@@ -1890,15 +1914,11 @@
           14
         ],
         [
-          "teoria",
-          14
-        ],
-        [
-          "galperin",
+          "estudantes",
           13
         ],
         [
-          "estudantes",
+          "galperin",
           13
         ],
         [
@@ -1910,15 +1930,15 @@
           11
         ],
         [
-          "matematica",
-          11
-        ],
-        [
           "processo",
           11
         ],
         [
-          "analisar",
+          "matematica",
+          11
+        ],
+        [
+          "mentais",
           10
         ],
         [
@@ -1930,7 +1950,7 @@
           10
         ],
         [
-          "mentais",
+          "analisar",
           10
         ]
       ],
@@ -2043,11 +2063,11 @@
           10
         ],
         [
-          "estado",
+          "estudos",
           9
         ],
         [
-          "estudos",
+          "estado",
           9
         ],
         [
@@ -2067,11 +2087,11 @@
           8
         ],
         [
-          "processo",
+          "tres",
           8
         ],
         [
-          "tres",
+          "processo",
           8
         ],
         [

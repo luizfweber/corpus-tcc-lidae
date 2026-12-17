@@ -29,7 +29,8 @@ FONTE = "'Source Sans Pro', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI
 
 # ─────────────────────────────────────────────────────────────────────────────
 BASE = Path(__file__).parent
-CSV = BASE / "outputs" / "analise" / "corpus_tccs_analisado.csv"
+# versão pública: autor por sigla (gerar_corpus_publico.py)
+CSV = BASE / "outputs" / "publico" / "corpus_painel.csv"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PALETA DE CORES: Identidade Visual NECPF
@@ -458,26 +459,47 @@ def _fold_nome(s):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", s)).strip()
 
 
-EGRESSOS_PUBLICO = BASE / "dados" / "canonico" / "egressos_publico.csv"
+CANON = BASE / "dados" / "canonico"
+AGREGADOS_META = CANON / "agregados_meta.json"
 
 
 @st.cache_data
-def carregar_egressos_dti(chave: str = ""):
-    """Egressos da DTI, versão PÚBLICA (nome, curso, período, título, SEM
-    matrícula). Gerada por gerar_egressos_publico.py a partir da base sensível;
-    a matrícula fica protegida em dados/_pessoais/ e nunca entra aqui. Devolve
-    None se o arquivo não existe (deploy antigo). 'chave' (sem underscore) entra
-    na chave do cache p/ invalidar quando o arquivo muda."""
-    if not EGRESSOS_PUBLICO.exists():
+def carregar_agregados(chave: str = ""):
+    """TOTAIS de egressos gerados por gerar_agregados_dti.py. Nenhuma linha é uma
+    pessoa: nomes e matrículas ficam só em dados/_pessoais/, fora do repositório.
+    Devolve None se os arquivos não existem. 'chave' invalida o cache."""
+    if not AGREGADOS_META.exists() or not (CANON / "egressos_agregado.csv").exists():
         return None
-    d = pd.read_csv(EGRESSOS_PUBLICO)
-    per = d["afastamento_permanente"].astype(str).str.extract(r"^(\d{4})\.(\d)")
-    d["ano_saida"] = pd.to_numeric(per[0], errors="coerce")
-    d["sem_saida"] = per[1]
-    # exclui sentinela 2099 e períodos ausentes (não imputar)
-    d = d[d["ano_saida"].between(1990, 2026)]
-    d["_nome_norm"] = d["pessoa_nome"].apply(_fold_nome)
-    return d
+    out = {"situacao": pd.read_csv(CANON / "egressos_agregado.csv")}
+    # perfil (ingresso, permanência, sexo): não publicado até a consulta ao CEP;
+    # os arquivos ficam só no computador da equipe, e a aba some quando faltam
+    for k, a in (("permanencia", "permanencia_agregado.csv"),
+                 ("ingresso", "ingresso_agregado.csv"), ("sexo", "sexo_proeg.csv")):
+        if (CANON / a).exists():
+            out[k] = pd.read_csv(CANON / a)
+    out["meta"] = json.loads(AGREGADOS_META.read_text(encoding="utf-8"))
+    return out
+
+
+AGREG = carregar_agregados(
+    chave=str(AGREGADOS_META.stat().st_mtime) if AGREGADOS_META.exists() else "ausente")
+AVISO_SEM_AGREGADOS = ("Totais de egressos não encontrados em dados/canonico/. "
+                       "Rode `python3 gerar_agregados_dti.py`.")
+NOTA_HABILITACAO = (
+    "Habilitação conforme a base da DTI (10/07/2026). Em Letras, os cursos duplos "
+    "contam na língua estrangeira. **Dados em verificação:** em Ciências Biológicas e "
+    "Geografia, parte dos registros não informa se é licenciatura ou bacharelado, "
+    "o que pode aumentar o número de egressos.")
+
+
+def curso_hab(row):
+    """Habilitação no mesmo rótulo dos totais da DTI."""
+    g, c = row["grupo_tcc"], str(row["curso_fonte"])
+    if g in ("Insikiran", "LEDUCARR"):
+        return c.replace(" – ", " — ")
+    if g == "Letras":
+        return "Letras — Inglês" if "Inglês" in c else "Letras — Português/Literatura"
+    return g
 
 
 df = carregar(mtime=CSV.stat().st_mtime)
@@ -485,6 +507,7 @@ N_TOTAL = len(df)
 
 # curso desagregado por habilitação (Insikiran, LEDUCARR e Letras); usado em filtros e gráficos
 df["curso_det"] = df.apply(curso_habilitacao, axis=1)
+df["curso_hab"] = df.apply(curso_hab, axis=1)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -556,7 +579,7 @@ ORDEM_CURSOS_DET = df["curso_det"].value_counts().index.tolist()  # nível habil
 # rótulos de coluna para as listagens
 ROTULOS_COLS = {
     "id": "id", "grupo_tcc": "Curso", "curso_det": "Curso",
-    "titulo": "Título", "autor": "Autor",
+    "titulo": "Título", "autor": "Autor (sigla)",
     "orientador": "Orientador", "pesquisador": "Pesquisador",
     "ano_num": "Ano", "pag_num": "Páginas", "topico_rotulo": "Tópico",
     "tem_indigena": "Menção indígena", "situacao_banca": "Situação banca",
@@ -653,7 +676,8 @@ _ABAS_LDA = {"Tópicos (LDA)", "Sub-temas por curso (LDA)", "Orientador × tema"
 
 # (rótulo, ícone); "---" separa os grupos temáticos do menu
 _MENU = [("Distribuição", "bar-chart-line"), ("Cobertura de Coleta", "graph-up-arrow"),
-         ("Registros faltantes", "person-x"), ("Explorar TCCs", "search"), ("---", ""),
+         ("Registros faltantes", "person-x"),
+         ("Perfil dos egressos", "mortarboard-fill"), ("Explorar TCCs", "search"), ("---", ""),
          ("Análise temática por curso", "journal-text"),
          ("Tópicos (LDA)", "diagram-3"), ("Sub-temas por curso (LDA)", "mortarboard"),
          ("Palavras-chave", "tags"), ("---", ""),
@@ -662,6 +686,8 @@ _MENU = [("Distribuição", "bar-chart-line"), ("Cobertura de Coleta", "graph-up
          ("Orientador × tema", "grid-3x3-gap")]
 if not LDA_ATIVO:
     _MENU = [(r, i) for r, i in _MENU if r not in _ABAS_LDA]
+if not (AGREG and {"permanencia", "ingresso", "sexo"} <= set(AGREG)):
+    _MENU = [(r, i) for r, i in _MENU if r != "Perfil dos egressos"]
 _MENU_ITENS = [r for r, _ in _MENU]
 _MENU_ICONS = [i for _, i in _MENU]
 # seções reais, referenciadas por NOME nas abas
@@ -813,23 +839,21 @@ if secao == "Distribuição":
                "saída/colação) e quantos TCCs desse curso já foram cadastrados "
                "(por ano de defesa), com a cobertura %. Independe dos filtros da "
                "barra lateral.")
-    st.caption("Agregado por **grupo de curso**, sem separar habilitações. Motivo: na base da DTI, 80% a 87% dos egressos de Insikiran, LEDUCARR e Letras estão registrados no curso genérico, sem habilitação. Desagregar daria um denominador incompleto. As abas que usam só o corpus mostram as habilitações separadas.")
-
-    _chave = (str(EGRESSOS_PUBLICO.stat().st_mtime)
-              if EGRESSOS_PUBLICO.exists() else "ausente")
-    _egr_dti = carregar_egressos_dti(chave=_chave)
-    if _egr_dti is None:
-        st.warning("Base de egressos da DTI não encontrada "
-                   "(dados/canonico/egressos_publico.csv). "
-                   "Rode `gerar_egressos_publico.py`.")
+    if AGREG is None:
+        st.warning(AVISO_SEM_AGREGADOS)
     else:
-        _cursos = sorted(_egr_dti["grupo_tcc"].dropna().unique())
-        sel_curso = st.selectbox("Curso", _cursos, key="cob_curso_ano")
+        _sit = AGREG["situacao"]
+        # grupos com habilitação aparecem inteiros e também por habilitação
+        _cursos = []
+        for _g in sorted(_sit["grupo_tcc"].unique()):
+            _habs = sorted(_sit.loc[_sit["grupo_tcc"] == _g, "curso_hab"].unique())
+            _cursos += [_g] + (_habs if _habs != [_g] else [])
+        sel_curso = st.selectbox("Curso ou habilitação", _cursos, key="cob_curso_ano")
+        st.caption(NOTA_HABILITACAO)
+        _col = "grupo_tcc" if sel_curso in set(_sit["grupo_tcc"]) else "curso_hab"
 
-        egr = (_egr_dti[_egr_dti["grupo_tcc"] == sel_curso]
-               .groupby("ano_saida").size())
-        egr.index = egr.index.astype(int)
-        tcc = (df[df["grupo_tcc"] == sel_curso].dropna(subset=["ano_num"])
+        egr = _sit[_sit[_col] == sel_curso].groupby("ano_saida")["n"].sum()
+        tcc = (df[df[_col] == sel_curso].dropna(subset=["ano_num"])
                .assign(_a=lambda d: d["ano_num"].astype(int)).groupby("_a").size())
 
         anos_todos = sorted(set(egr.index) | set(tcc.index))
@@ -1277,33 +1301,43 @@ if secao == "Cobertura de Coleta":
 
     # carregar dados de egressos
     try:
-        # EGRESSOS DA DTI (base individual deduplicada por matrícula; sem
-        # matrícula publicada). O denominador da cobertura vem do banco da DTI,
-        # por grupo de curso (mesma granularidade do corpus).
-        _chave = (str(EGRESSOS_PUBLICO.stat().st_mtime)
-                  if EGRESSOS_PUBLICO.exists() else "ausente")
-        egr_dti = carregar_egressos_dti(chave=_chave)
-        if egr_dti is None:
-            st.warning("Base de egressos da DTI não encontrada "
-                       "(dados/canonico/egressos_publico.csv). "
-                       "Rode `gerar_egressos_publico.py`.")
+        # EGRESSOS DA DTI: totais por habilitação e semestre de saída, gerados da
+        # base individual (uma contagem por matrícula). Nenhum nome é publicado.
+        if AGREG is None:
+            st.warning(AVISO_SEM_AGREGADOS)
             st.stop()
+        egr_dti = AGREG["situacao"]
 
-        periodo_opt = st.radio(
+        c_per, c_niv = st.columns([3, 2])
+        periodo_opt = c_per.radio(
             "Período (aplica a egressos e a TCCs)",
-            ["Janela 2015–2025", "Todos os anos"], horizontal=True,
-            key="cob_periodo",
+            ["Janela 2015–2025", "Recorte do projeto (2015.1 a 2025.1)", "Todos os anos"],
+            horizontal=True, key="cob_periodo",
             help="A janela 2015–2025 é o alvo padrão: o acervo "
                  "digitalizado concentra defesas recentes; comparar com egressos "
                  "de todos os anos subestima a cobertura.")
+        nivel_opt = c_niv.radio("Nível", ["Curso", "Habilitação"], horizontal=True,
+                                key="cob_nivel")
+        col_niv = "grupo_tcc" if nivel_opt == "Curso" else "curso_hab"
+
         if periodo_opt.startswith("Janela"):
             eg_use = egr_dti[egr_dti["ano_saida"].between(2015, 2025)]
             tcc_use = df[df["ano_num"].between(2015, 2025)]
+        elif periodo_opt.startswith("Recorte"):
+            eg_use = egr_dti[egr_dti["ano_saida"].between(2015, 2025)
+                             & ~((egr_dti["ano_saida"] == 2025) & (egr_dti["sem_saida"] == 2))]
+            _2025_2 = ((df["ano_num"] == 2025)
+                       & df["semestre_defesa"].astype(str).str.startswith("2"))
+            tcc_use = df[df["ano_num"].between(2015, 2025) & ~_2025_2]
+            _sem_s = int(((tcc_use["ano_num"] == 2025)
+                          & ~tcc_use["semestre_defesa"].astype(str).str.match(r"[12]")).sum())
+            st.caption(f"⚠️ {_sem_s} TCCs de 2025 não informam o semestre. Entram no "
+                       "recorte, mas parte deles pode ser de 2025.2.")
         else:
             eg_use, tcc_use = egr_dti, df
 
-        egr_por_grupo = eg_use.groupby("grupo_tcc").size()
-        tcc_por_grupo = tcc_use.groupby("grupo_tcc").size()
+        egr_por_grupo = eg_use.groupby(col_niv)["n"].sum()
+        tcc_por_grupo = tcc_use.groupby(col_niv).size()
         grupos = sorted(set(egr_por_grupo.index) | set(tcc_por_grupo.index))
         cobertura = pd.DataFrame({"Curso": grupos})
         cobertura["TCCs"] = cobertura["Curso"].map(tcc_por_grupo).fillna(0).astype(int)
@@ -1317,7 +1351,7 @@ if secao == "Cobertura de Coleta":
                    "individual, deduplicada por matrícula; bacharelado e EaD "
                    "excluídos). Egresso = saída/colação na DTI, evento distinto "
                    "da defesa do TCC. Indício, não veredito.")
-        st.caption("Agregado por **grupo de curso**, sem separar habilitações. Motivo: na base da DTI, 80% a 87% dos egressos de Insikiran, LEDUCARR e Letras estão registrados no curso genérico, sem habilitação. Desagregar daria um denominador incompleto. As abas que usam só o corpus mostram as habilitações separadas.")
+        st.caption(NOTA_HABILITACAO)
 
         st.markdown("#### Cobertura por curso")
         cob_disp = cobertura.copy()
@@ -1345,7 +1379,7 @@ if secao == "Cobertura de Coleta":
         # Temporal: egressos (DTI) e TCCs coletados, por ano
         st.markdown("#### Egressos (DTI) e TCCs coletados, por ano")
         anos = list(range(2009, 2026))
-        eg_ano = egr_dti[egr_dti["ano_saida"].between(2009, 2025)].groupby("ano_saida").size()
+        eg_ano = egr_dti[egr_dti["ano_saida"].between(2009, 2025)].groupby("ano_saida")["n"].sum()
         tc_ano = (df.dropna(subset=["ano_num"])
                   .assign(_a=lambda x: x["ano_num"].astype(int))
                   .query("2009 <= _a <= 2025").groupby("_a").size())
@@ -1407,98 +1441,181 @@ if secao == "Cobertura de Coleta":
     except Exception as e:
         st.error(f"Erro ao carregar dados de egressos: {e}")
 
-# Aba: Registros faltantes por curso (uso interno da equipe; dados restritos)
+# Aba: Registros faltantes por curso (só totais; nomes ficam com a equipe)
+SITUACOES = ["nas duas bases", "só no corpus", "só na DTI", "em nenhuma"]
+ROTULO_SIT = {"nas duas bases": "Título na DTI e TCC no corpus",
+              "só no corpus": "TCC só no corpus",
+              "só na DTI": "Título só na DTI (falta catalogar)",
+              "em nenhuma": "Sem registro nas duas bases"}
+COR_SIT = {"nas duas bases": PALETA[0], "só no corpus": PALETA[5],
+           "só na DTI": PALETA[2], "em nenhuma": "#C2C7BE"}
+
 if secao == "Registros faltantes":
     st.subheader("Registros faltantes por curso")
-    st.caption("Ferramenta interna da equipe: cruza os egressos das licenciaturas "
-               "(base da DTI) com os TCCs já catalogados pelo NECPF e lista quem "
-               "ainda não tem TCC cadastrado. Indício para orientar a coleta, não "
-               "veredito (pode haver homônimo ou grafia diferente).")
-
-    _chave = (str(EGRESSOS_PUBLICO.stat().st_mtime)
-              if EGRESSOS_PUBLICO.exists() else "ausente")
-    egr = carregar_egressos_dti(chave=_chave)
-
-    if egr is None:
-        st.info("Base de egressos ainda não gerada. Rode "
-                "`python3 gerar_egressos_publico.py` para criar "
-                "`dados/canonico/egressos_publico.csv` a partir da base da DTI.")
+    if AGREG is None:
+        st.warning(AVISO_SEM_AGREGADOS)
         st.stop()
+    st.caption("Cruza os egressos das licenciaturas (base da DTI) com os TCCs já "
+               "catalogados pelo NECPF, pelo nome e pelo curso. Indício para orientar a "
+               "coleta, não veredito: pode haver homônimo ou grafia diferente.")
+    st.caption("🔒 Esta aba mostra só totais. Os nomes dos egressos ficam na planilha "
+               "interna da equipe.")
+    if AGREG["meta"]["n_corpus"] != N_TOTAL:
+        st.warning(f"Os totais desta aba foram gerados com {AGREG['meta']['n_corpus']} TCCs, "
+                   f"e o corpus tem {N_TOTAL}. Rode `python3 gerar_agregados_dti.py`.")
 
-    st.caption("🔒 Proteção parcial (LGPD): nome, curso, período e título do TCC "
-               "são públicos (TCCs são documentos públicos); a **matrícula** e o "
-               "histórico de matrículas ficam protegidos e não aparecem aqui.")
-    st.caption("Agregado por **grupo de curso**, sem separar habilitações. Motivo: na base da DTI, 80% a 87% dos egressos de Insikiran, LEDUCARR e Letras estão registrados no curso genérico, sem habilitação. Desagregar daria um denominador incompleto. As abas que usam só o corpus mostram as habilitações separadas.")
-
-    # autores já coletados, por grupo (conjunto de nomes normalizados)
-    _aut = df.copy()
-    _aut["_n"] = _aut["autor"].apply(_fold_nome)
-    coletados = {g: set(sub["_n"]) for g, sub in _aut.groupby("grupo_tcc")}
-
-    c1, c2, c3 = st.columns(3)
-    # 1) curso
-    grupos = sorted(egr["grupo_tcc"].dropna().unique())
-    g = c1.selectbox("Curso", grupos, key="rf_curso")
-    eg = egr[egr["grupo_tcc"] == g].copy()
-    eg["_coletado"] = eg["_nome_norm"].isin(coletados.get(g, set()))
-    faltantes_g = eg[~eg["_coletado"]]
-
-    if faltantes_g.empty:
-        st.success(f"Nenhum registro faltante em **{g}** (todos os egressos com "
-                   "período válido já têm TCC catalogado, casando por nome).")
-        st.stop()
-
-    # 2) ano de saída (colação)
-    # "(todos os anos)" mostra a lista completa do curso, com o ano na tabela.
-    anos = sorted(faltantes_g["ano_saida"].dropna().astype(int).unique(), reverse=True)
-    ano = c2.selectbox("Ano de saída (colação)", ["(todos os anos)"] + anos, key="rf_ano")
-    todos_anos = ano == "(todos os anos)"
-    fa = faltantes_g if todos_anos else faltantes_g[faltantes_g["ano_saida"] == ano]
-
-    # 3) semestre
-    sems = sorted(fa["sem_saida"].dropna().unique())
-    sem = c3.selectbox("Semestre", ["(todos)"] + [f"{s}º" for s in sems], key="rf_sem")
+    sit = AGREG["situacao"]
+    c0, c1, c2, c3 = st.columns([2, 2, 1.3, 1.3])
+    per = c0.selectbox("Período de saída", ["Recorte do projeto (2015.1 a 2025.1)",
+                                            "Todos os anos"], key="rf_periodo")
+    if per.startswith("Recorte"):
+        sit = sit[sit["ano_saida"].between(2015, 2025)
+                  & ~((sit["ano_saida"] == 2025) & (sit["sem_saida"] == 2))]
+    g = c1.selectbox("Curso ou habilitação",
+                     ["(todos os cursos)"] + sorted(sit["curso_hab"].unique()), key="rf_curso")
+    eg = sit if g.startswith("(") else sit[sit["curso_hab"] == g]
+    ano = c2.selectbox("Ano de saída", ["(todos)"] + sorted(eg["ano_saida"].unique(), reverse=True),
+                       key="rf_ano")
+    if ano != "(todos)":
+        eg = eg[eg["ano_saida"] == ano]
+    sem = c3.selectbox("Semestre", ["(todos)"] + [f"{x}º" for x in sorted(eg["sem_saida"].unique())],
+                       key="rf_sem")
     if sem != "(todos)":
-        fa = fa[fa["sem_saida"] == sem.rstrip("º")]
+        eg = eg[eg["sem_saida"] == int(sem.rstrip("º"))]
 
-    if todos_anos:
-        rotulo = f"{g} · todos os anos" + (f" · {sem} semestre" if sem != "(todos)" else "")
-    else:
-        rotulo = f"{g} · {ano}" + (f".{sem.rstrip('º')}" if sem != "(todos)" else "")
-    st.markdown(f"### {len(fa)} egresso(s) sem TCC catalogado, {rotulo}")
+    tot = int(eg["n"].sum())
+    por_sit = eg.groupby("situacao")["n"].sum().reindex(SITUACOES, fill_value=0)
+    falt = int(por_sit["só na DTI"] + por_sit["em nenhuma"])
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Egressos", tot)
+    k2.metric("Já catalogados (por nome)", tot - falt)
+    k3.metric("Faltam, com título na DTI", int(por_sit["só na DTI"]),
+              help="A DTI informa o título. O TCC pode ser procurado por ele.")
+    k4.metric("Faltam, sem título", int(por_sit["em nenhuma"]),
+              help="Nenhuma das bases registra TCC. Verificar se o trabalho existe "
+                   "e se era obrigatório no currículo.")
 
-    fa = fa.copy()
-    fa["titulo"] = fa["titulo"].fillna("")   # evita "None" na tabela
-    # Com um ano escolhido, a coluna "Saída" seria redundante com os seletores.
-    # Com todos os anos, ela entra e a lista vem do mais recente ao mais antigo.
-    cols = ["pessoa_nome", "curso_nome", "titulo"]
-    if todos_anos:
-        fa["saida"] = (fa["ano_saida"].astype("Int64").astype(str) + "."
-                       + fa["sem_saida"].fillna("?").astype(str))
-        cols = ["saida"] + cols
-    show = fa[cols].rename(columns={"saida": "Saída", "pessoa_nome": "Egresso",
-                                    "curso_nome": "Curso/habilitação",
-                                    "titulo": "Título no sistema (se houver)"})
-    show = (show.sort_values(["Saída", "Egresso"], ascending=[False, True])
-            if todos_anos else show.sort_values("Egresso")).reset_index(drop=True)
-    show.index = show.index + 1
-    st.dataframe(show, use_container_width=True)
-    st.download_button("⬇️ Baixar esta lista (CSV)",
-                       show.to_csv(index=False).encode("utf-8"),
-                       file_name=f"faltantes_{g}_{'todos' if todos_anos else ano}.csv", mime="text/csv")
+    st.markdown("#### Situação do TCC por curso" if g.startswith("(") else
+                "#### Situação do TCC por ano de saída")
+    eixo = "curso_hab" if g.startswith("(") else "ano_saida"
+    t = (eg.pivot_table(index=eixo, columns="situacao", values="n", aggfunc="sum", fill_value=0)
+         .reindex(columns=SITUACOES, fill_value=0))
+    t = t.sort_index(ascending=False)
+    fig = go.Figure()
+    for x in SITUACOES:
+        fig.add_bar(y=t.index.astype(str), x=t[x], name=ROTULO_SIT[x], orientation="h",
+                    marker_color=COR_SIT[x], text=t[x].map(lambda v: str(v) if v else ""))
+    fig.update_layout(barmode="stack", height=max(260, 130 + len(t) * 32),
+                      xaxis_title="Egressos", yaxis_title="", legend_title="",
+                      legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0,
+                                  traceorder="normal"))
+    fig.update_yaxes(type="category")
+    st.plotly_chart(fig, use_container_width=True)
 
-    # resumo do curso (todos os anos)
-    tot = len(eg); col = int(eg["_coletado"].sum()); falt = tot - col
+    tab = t.sort_index(ascending=g.startswith("(")).rename(columns=ROTULO_SIT)
+    tab.insert(0, "Egressos", tab.sum(axis=1))
+    tab.index = tab.index.astype(str)
+    tab = tab.rename_axis("Curso ou habilitação" if eixo == "curso_hab" else "Ano de saída").reset_index()
+    st.dataframe(tab, use_container_width=True, hide_index=True)
+    st.download_button("⬇️ Baixar esta tabela (CSV)", tab.to_csv(index=False).encode("utf-8"),
+                       file_name="situacao_tcc_por_curso.csv", mime="text/csv")
+    st.caption("Cada egresso conta uma vez, por matrícula. O ano e o semestre são de saída, "
+               "não de defesa. Ficam de fora os registros sem semestre de saída. Aqui contam "
+               "pessoas; a aba Cobertura de Coleta conta TCCs, e por isso os números diferem.")
+    st.caption(NOTA_HABILITACAO)
+
+# Aba: Perfil dos egressos (ingresso, permanência e sexo; só totais)
+if secao == "Perfil dos egressos":
+    st.subheader("Perfil dos egressos das licenciaturas")
+    if AGREG is None:
+        st.warning(AVISO_SEM_AGREGADOS)
+        st.stop()
+    _m = AGREG["meta"]
+    _n_rec = f"{_m['egressos_recorte']:,}".replace(",", ".")
+    st.warning("**Dados em verificação.** O ingresso é provisório: usa o primeiro semestre de "
+               "matrícula registrado, até a DTI enviar o dado oficial. A DTI também precisa "
+               "confirmar o que o semestre de saída representa.")
+    st.caption(f"Recorte do projeto: {_n_rec} egressos das licenciaturas presenciais, com saída "
+               "de 2015.1 a 2025.1. Só totais. Os filtros da barra lateral não se aplicam.")
+
+    st.markdown("#### Tempo de permanência")
+    pm = AGREG["permanencia"].copy()
+    geral = pm.iloc[0]
+    _br = lambda v: f"{v:.1f}".replace(".", ",").replace(",0", "")
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Mediana", f"{_br(geral['mediana'])} semestres")
+    m2.metric("Metade central dos egressos", f"{_br(geral['p25'])} a {_br(geral['p75'])} semestres")
+    m3.metric("Egressos", _n_rec)
+    pg = pm.iloc[1:].dropna(subset=["mediana"]).sort_values("mediana")
+    fig = go.Figure(go.Scatter(
+        x=pg["mediana"], y=pg["curso_hab"], mode="markers", showlegend=False,
+        marker=dict(size=11, color=PALETA[0]),
+        error_x=dict(type="data", symmetric=False, array=pg["p75"] - pg["mediana"],
+                     arrayminus=pg["mediana"] - pg["p25"], color="#9FC6AE", thickness=5, width=0),
+        customdata=pg[["p25", "p75", "n"]],
+        hovertemplate="<b>%{y}</b><br>Mediana: %{x}<br>Metade central: %{customdata[0]} a "
+                      "%{customdata[1]}<br>Egressos: %{customdata[2]}<extra></extra>"))
+    # valor da mediana à direita da barra, para não cobrir as linhas vizinhas
+    fig.add_scatter(x=pg["p75"], y=pg["curso_hab"], mode="text", text="  " + pg["mediana"].map(_br),
+                    textposition="middle right", hoverinfo="skip", showlegend=False)
+    fig.update_layout(height=max(380, len(pg) * 36), yaxis_title="",
+                      xaxis_title="Semestres, do ingresso à saída")
+    fig.update_xaxes(rangemode="tozero")
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("Ponto e número: mediana. Barra: metade central dos egressos (do percentil 25 ao 75). "
+               "Conta os semestres do calendário, incluindo o de entrada, o de saída e os "
+               "trancamentos. Vale só para quem saiu como egresso: não mede evasão. Quem "
+               "reingressou com nova matrícula pode aparecer com tempo menor.")
+    _sup = pm.iloc[1:]
+    _sup = _sup[_sup["mediana"].isna()]["curso_hab"].tolist()
+    if _sup:
+        st.caption("Sem cálculo, por ter menos de 10 egressos: " + ", ".join(_sup) + ".")
+
     st.markdown("---")
-    k1, k2, k3 = st.columns(3)
-    k1.metric(f"Egressos de {g} (período válido)", tot)
-    k2.metric("Já catalogados (por nome)", f"{col}  ({col/tot*100:.0f}%)")
-    k3.metric("Faltantes (todos os anos)", falt)
-    st.caption("Cada egresso conta uma vez (deduplicado por matrícula; quem tem "
-               "2 títulos na DTI não vira 2 egressos). O ano e o semestre são de "
-               "saída/colação, não de defesa. Um egresso conta como coletado se "
-               "seu nome aparece no corpus, independentemente do ano, pode diferir "
-               "da aba Cobertura de Coleta, que conta por contagem.")
+    st.markdown("#### Ano de ingresso")
+    ig = AGREG["ingresso"]
+    _ops = ["Todas as licenciaturas"] + sorted(set(ig["grupo_tcc"]) - {"Todas as licenciaturas"})
+    sel_i = st.selectbox("Curso", _ops, key="perfil_ingresso")
+    gi = ig[ig["grupo_tcc"] == sel_i]
+    vis = gi[~gi["suprimido"]]
+    if vis.empty:
+        st.info("Todos os anos deste curso têm menos de 5 egressos.")
+    else:
+        fig = px.bar(vis, x="ano_ingresso", y="n", text="n", color_discrete_sequence=[PALETA[1]],
+                     labels={"ano_ingresso": "Ano de ingresso", "n": "Egressos"})
+        fig.update_layout(height=360)
+        fig.update_xaxes(tickmode="linear", dtick=1, tickangle=-45, tickformat="d")
+        st.plotly_chart(fig, use_container_width=True)
+    if gi["suprimido"].any():
+        st.caption("Anos com menos de 5 egressos, omitidos para proteger as pessoas: "
+                   + ", ".join(gi.loc[gi["suprimido"], "ano_ingresso"].astype(str)) + ".")
+    st.caption("Mostra quando entraram os egressos do recorte, não o total de ingressantes do "
+               "curso. A queda nos anos recentes é esperada: muitos ainda não concluíram.")
+
+    st.markdown("---")
+    st.markdown("#### Sexo, por curso")
+    sx = AGREG["sexo"].copy()
+    _f, _t = int(sx["feminino"].sum()), int(sx["total_fonte"].sum())
+    st.markdown(f"**{_f} mulheres e {_t - _f} homens**, em "
+                + f"{_t:,}".replace(",", ".") + " formados de 2015.1 a 2025.1 ("
+                + f"{100 * _f / _t:.1f}".replace(".", ",") + "% de mulheres).")
+    sx["pf"] = 100 * sx["feminino"] / sx["total_fonte"]
+    sx = sx.sort_values("pf")
+    sx["rot"] = sx["curso_hab"] + " (" + sx["total_fonte"].astype(str) + ")"
+    fig = go.Figure()
+    for col, nome, cor, p_ in (("feminino", "Feminino", PALETA[1], sx["pf"]),
+                               ("masculino", "Masculino", PALETA[2], 100 - sx["pf"])):
+        fig.add_bar(y=sx["rot"], x=p_, name=nome, orientation="h", marker_color=cor,
+                    text=p_.map(lambda v: f"{v:.0f}%"), customdata=sx[col],
+                    hovertemplate="<b>%{y}</b><br>" + nome + ": %{customdata}<extra></extra>")
+    fig.update_layout(barmode="stack", height=max(380, len(sx) * 32), xaxis_title="% dos formados",
+                      yaxis_title="", legend_title="",
+                      legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0,
+                                  traceorder="normal"))
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("Fonte: tabela de graduados da PROEG, que registra F e M em totais por curso. O "
+               "número entre parênteses é o total de formados. A fonte é outra, e os totais "
+               "diferem um pouco dos da DTI. Nenhum sexo foi deduzido pelo nome.")
 
 # Aba 8: Povos & territórios indígenas (gazetteer)
 if secao == "Povos & territórios":
@@ -1675,7 +1792,7 @@ if secao == "Palavras-chave":
         reg = []
         for (_, row), kws in zip(f.iterrows(), kw_listas):
             d = {"id": row["id"], "Curso": row["curso_det"], "Título": row["titulo"],
-                 "Autor": row["autor"],
+                 "Autor (sigla)": row["autor"],
                  "Ano": "" if pd.isna(row["ano_num"]) else str(int(row["ano_num"])),
                  "Nº": len(kws)}
             for i in range(maxk):
@@ -2036,7 +2153,7 @@ TEMATICAS = {
         "eixos": {
             "Ensino de História e formação docente":
                 [160, 167, 170, 172, 178, 183, 185, 195, 198, 199, 201, 204, 220, 224,
-                 253, 259, 260, 267, 271, 275, 310, 313, 317],
+                 253, 259, 260, 267, 271, 275, 310, 313, 317, 347],
             "Política, território e geopolítica":
                 [145, 163, 166, 171, 196, 200, 252, 255, 258, 265, 270, 272, 273, 274,
                  288, 291, 297, 299, 303, 304, 305, 326],
@@ -2048,13 +2165,13 @@ TEMATICAS = {
             "Religião e religiosidade":
                 [147, 156, 157, 176, 177, 181, 182, 222, 226, 228, 298, 307, 325, 340],
             "História internacional e historiografia":
-                [155, 162, 227, 232, 233, 234, 292, 293, 295, 302, 315, 339],
+                [155, 162, 227, 232, 233, 234, 292, 293, 295, 302, 315, 339, 350],
             "Gênero, mulheres e violência":
                 [158, 159, 165, 173, 180, 197, 202, 208, 230, 269, 324],
             "Educação, trabalho e sociedade":
-                [262, 266, 286, 289, 294, 309],
+                [262, 266, 286, 289, 294, 309, 349],
             "Migração e formação urbana":
-                [174, 254, 300, 301, 306, 328, 329],
+                [174, 254, 300, 301, 306, 328, 329, 348],
         },
     },
     "Ciências Biológicas": {
@@ -2222,12 +2339,12 @@ if secao == "Análise temática por curso":
     _tab = pd.DataFrame(_lin).merge(df[["id", "titulo", "autor", "ano_num"]],
                                     on="id", how="left")
     _tab["titulo"] = _tab["titulo"].astype(str).str.replace(r"\s+", " ", regex=True)
-    _tab = _tab.rename(columns={"titulo": "Título", "autor": "Autor", "ano_num": "Ano"})
+    _tab = _tab.rename(columns={"titulo": "Título", "autor": "Autor (sigla)", "ano_num": "Ano"})
     _eixo_f = st.selectbox("Ver os TCCs do eixo", ["Todos"] + list(eixos.keys()),
                            key="tematica_eixo")
     if _eixo_f != "Todos":
         _tab = _tab[_tab["Eixo temático"] == _eixo_f]
-    st.dataframe(_tab[["id", "Eixo temático", "Título", "Autor", "Ano"]],
+    st.dataframe(_tab[["id", "Eixo temático", "Título", "Autor (sigla)", "Ano"]],
                  hide_index=True, use_container_width=True,
                  column_config={"Ano": st.column_config.NumberColumn(format="%d")})
 
@@ -2246,21 +2363,13 @@ if secao == "Análise temática por curso":
 
 st.markdown("---")
 # Rodapé dinâmico: os números vêm das bases carregadas, para não envelhecerem
-# quando o corpus cresce. Aqui conta-se a base de egressos INTEIRA (o loader
-# filtra períodos válidos; o rodapé descreve a fonte, então usa o total).
-@st.cache_data
-def _total_egressos(chave: str = ""):
-    if not EGRESSOS_PUBLICO.exists():
-        return None
-    return len(pd.read_csv(EGRESSOS_PUBLICO, usecols=["pessoa_nome"]))
-
-_rod_tot = _total_egressos(
-    chave=str(EGRESSOS_PUBLICO.stat().st_mtime) if EGRESSOS_PUBLICO.exists() else "ausente")
+# quando o corpus cresce. Aqui conta-se a base de egressos INTEIRA.
+_rod_tot = AGREG["meta"]["egressos_base"] if AGREG else None
 _rod_n_egr = f"{_rod_tot:,}".replace(",", ".") if _rod_tot else None
 st.caption(
     f"Fonte: cadastro dos TCCs realizado pelos pesquisadores do NECPF "
     f"({N_TOTAL} TCCs únicos)"
     + (f", com a base de egressos das licenciaturas da UFRR ({_rod_n_egr} egressos, "
        "fornecida pela DTI). " if _rod_n_egr else ". ")
-    + "Dados exploratórios, não censitários: cada número é indício a interpretar. "
+    + "Alunos identificados só por sigla. Dados exploratórios, não censitários: cada número é indício a interpretar. "
     "Laboratório de Indicadores, Dados e Analítica Educacional (LIDAE/NECPF/UFRR).")
