@@ -34,7 +34,5 @@ outputs/relatorio_*.csv
 outputs/relatorio_consolidacao.txt
 dados/canonico/egressos_publico.csv
 
-# Perfil dos egressos: só local até a consulta ao CEP
-dados/canonico/permanencia_agregado.csv
+# Ano de ingresso: só local (permanência e sexo foram liberados em 17/12/2026)
 dados/canonico/ingresso_agregado.csv
-dados/canonico/sexo_proeg.csv

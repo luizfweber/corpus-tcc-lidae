@@ -49,8 +49,8 @@ Rolar até a seção **"Egressos × TCCs cadastrados, por curso (ano a ano)"**.
 ## 3b. Nomes de alunos (desde 17/12/2026)
 
 - [ ] Em todas as abas, o autor do TCC aparece **por sigla** (ex.: M.S.L.).
-- [ ] A aba "Perfil dos egressos" **não aparece** no app público. Ela existe só no
-      computador da equipe, até a consulta ao Comitê de Ética.
+- [ ] A aba "Perfil dos egressos" mostra permanência e sexo, só em totais.
+- [ ] O gráfico de ano de ingresso **não aparece** no app público.
 
 ## 4. O que fazer se algo estiver errado
 

@@ -1,0 +1,9 @@
+tipo,grupo,n_dti,p25,mediana,p75,feminino,masculino,total_proeg
+Área,Ciências Humanas e Sociais,453,9.0,11.0,15.0,253,195,448
+Área,Ciências da Natureza e Matemática,374,10.0,11.0,15.0,200,150,350
+Área,Educação,191,9.0,10.0,12.0,187,17,204
+Área,Linguagens e Artes,409,10.0,11.0,14.0,300,129,429
+Área,Área não informada,,,,,,,
+Percurso formativo,Demais licenciaturas,976,9.0,11.0,15.0,652,302,954
+Percurso formativo,Educação do campo (LEDUCARR),115,9.0,10.0,11.0,94,28,122
+Percurso formativo,Intercultural indígena (Insikiran),337,10.0,12.0,14.0,194,161,355

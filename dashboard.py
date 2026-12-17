@@ -471,10 +471,11 @@ def carregar_agregados(chave: str = ""):
     if not AGREGADOS_META.exists() or not (CANON / "egressos_agregado.csv").exists():
         return None
     out = {"situacao": pd.read_csv(CANON / "egressos_agregado.csv")}
-    # perfil (ingresso, permanência, sexo): não publicado até a consulta ao CEP;
-    # os arquivos ficam só no computador da equipe, e a aba some quando faltam
+    # perfil: permanência e sexo são públicos, só em totais (decisão do coordenador,
+    # 17/12/2026). O ano de ingresso fica só no computador da equipe
     for k, a in (("permanencia", "permanencia_agregado.csv"),
-                 ("ingresso", "ingresso_agregado.csv"), ("sexo", "sexo_proeg.csv")):
+                 ("ingresso", "ingresso_agregado.csv"), ("sexo", "sexo_proeg.csv"),
+                 ("area", "perfil_area.csv")):
         if (CANON / a).exists():
             out[k] = pd.read_csv(CANON / a)
     out["meta"] = json.loads(AGREGADOS_META.read_text(encoding="utf-8"))
@@ -686,7 +687,7 @@ _MENU = [("Distribuição", "bar-chart-line"), ("Cobertura de Coleta", "graph-up
          ("Orientador × tema", "grid-3x3-gap")]
 if not LDA_ATIVO:
     _MENU = [(r, i) for r, i in _MENU if r not in _ABAS_LDA]
-if not (AGREG and {"permanencia", "ingresso", "sexo"} <= set(AGREG)):
+if not (AGREG and {"permanencia", "sexo", "area"} <= set(AGREG)):
     _MENU = [(r, i) for r, i in _MENU if r != "Perfil dos egressos"]
 _MENU_ITENS = [r for r, _ in _MENU]
 _MENU_ICONS = [i for _, i in _MENU]
@@ -1524,7 +1525,7 @@ if secao == "Registros faltantes":
                "pessoas; a aba Cobertura de Coleta conta TCCs, e por isso os números diferem.")
     st.caption(NOTA_HABILITACAO)
 
-# Aba: Perfil dos egressos (ingresso, permanência e sexo; só totais)
+# Aba: Perfil dos egressos (permanência e sexo; só totais)
 if secao == "Perfil dos egressos":
     st.subheader("Perfil dos egressos das licenciaturas")
     if AGREG is None:
@@ -1532,21 +1533,78 @@ if secao == "Perfil dos egressos":
         st.stop()
     _m = AGREG["meta"]
     _n_rec = f"{_m['egressos_recorte']:,}".replace(",", ".")
-    st.warning("**Dados em verificação.** O ingresso é provisório: usa o primeiro semestre de "
+    st.warning("**Dados em verificação.** A permanência é provisória: conta desde o primeiro semestre de "
                "matrícula registrado, até a DTI enviar o dado oficial. A DTI também precisa "
                "confirmar o que o semestre de saída representa.")
     st.caption(f"Recorte do projeto: {_n_rec} egressos das licenciaturas presenciais, com saída "
                "de 2015.1 a 2025.1. Só totais. Os filtros da barra lateral não se aplicam.")
 
-    st.markdown("#### Tempo de permanência")
     pm = AGREG["permanencia"].copy()
     geral = pm.iloc[0]
     _br = lambda v: f"{v:.1f}".replace(".", ",").replace(",0", "")
+
+    st.markdown("#### Visão por área")
+    tipo = st.radio("Agrupar por", ["Área", "Percurso formativo"], horizontal=True, key="perfil_tipo",
+                    help="Área: proposta do projeto, a validar pela equipe. Percurso formativo: "
+                         "separa a licenciatura intercultural indígena e a educação do campo.")
+    ar = AGREG["area"]
+    ar = ar[(ar["tipo"] == tipo) & ar["mediana"].notna()].sort_values("n_dti")
+    # quebra de linha para os nomes longos caberem nos dois gráficos
+    _q = ar["grupo"].str.replace(" e Matemática", "<br>e Matemática").str.replace(" e Sociais", "<br>e Sociais").str.replace(" (", "<br>(", regex=False)
+    g1, g2 = st.columns(2)
+    fig = go.Figure(go.Scatter(
+        x=ar["mediana"], y=_q, mode="markers", showlegend=False, marker=dict(size=14, color=PALETA[0]),
+        error_x=dict(type="data", symmetric=False, array=ar["p75"] - ar["mediana"],
+                     arrayminus=ar["mediana"] - ar["p25"], color="#9FC6AE", thickness=8, width=0),
+        customdata=ar[["p25", "p75", "n_dti"]],
+        hovertemplate="<b>%{y}</b><br>Mediana: %{x}<br>Metade central: %{customdata[0]} a "
+                      "%{customdata[1]}<br>Egressos: %{customdata[2]}<extra></extra>"))
+    fig.add_scatter(x=ar["p75"], y=_q, mode="text", text="  " + ar["mediana"].map(_br),
+                    textposition="middle right", hoverinfo="skip", showlegend=False)
+    fig.update_layout(title="Permanência, em semestres", height=340, margin=dict(l=8, r=8, t=70, b=40),
+                      yaxis_title="", xaxis_title="Ponto: mediana. Barra: metade central")
+    fig.update_xaxes(range=[0, float(ar["p75"].max()) + 3])
+    g1.plotly_chart(fig, use_container_width=True)
+
+    _pf = 100 * ar["feminino"] / ar["total_proeg"]
+    fig = go.Figure()
+    for col, nome, cor, v in (("feminino", "Feminino", PALETA[1], _pf),
+                              ("masculino", "Masculino", PALETA[2], 100 - _pf)):
+        fig.add_bar(y=_q, x=v, name=nome, orientation="h", marker_color=cor,
+                    text=v.map(lambda x: f"{x:.0f}%"), customdata=ar[col],
+                    hovertemplate="<b>%{y}</b><br>" + nome + ": %{customdata}<extra></extra>")
+    fig.update_layout(title="Sexo", barmode="stack", height=340, margin=dict(l=8, r=8, t=70, b=40),
+                      yaxis_title="", xaxis_title="% dos formados", legend_title="",
+                      legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0, traceorder="normal"))
+    g2.plotly_chart(fig, use_container_width=True)
+
+    tab = ar.sort_values("n_dti", ascending=False)
+    st.dataframe(pd.DataFrame({
+        tipo: tab["grupo"], "Egressos (DTI)": tab["n_dti"], "Permanência mediana": tab["mediana"].map(_br),
+        "Metade central": tab["p25"].map(_br) + " a " + tab["p75"].map(_br),
+        "Mulheres (PROEG)": tab["feminino"], "Homens (PROEG)": tab["masculino"],
+        "% de mulheres": (100 * tab["feminino"] / tab["total_proeg"]).map(lambda v: f"{v:.1f}".replace(".", ",")),
+    }), use_container_width=True, hide_index=True)
+    st.caption("A permanência vem da DTI, e o sexo, da PROEG. Como a DTI não informa o sexo de cada "
+               "pessoa, **não é possível comparar a permanência de homens e mulheres**. As áreas são "
+               "uma proposta do projeto, a validar pela equipe."
+               + (" Egressos do Insikiran sem habilitação informada não entram em nenhuma área."
+                  if tipo == "Área" else ""))
+
+    st.markdown("---")
+    st.markdown("#### Cursos de cada área")
+    sel_area = st.selectbox("Área", ["Todas as áreas"] + sorted(
+        set(AGREG["sexo"]["area"])), key="perfil_area")
+    st.caption("O filtro vale para os gráficos de permanência e de sexo por curso, abaixo.")
+
+    st.markdown("#### Tempo de permanência, por curso")
     m1, m2, m3 = st.columns(3)
-    m1.metric("Mediana", f"{_br(geral['mediana'])} semestres")
+    m1.metric("Mediana geral", f"{_br(geral['mediana'])} semestres")
     m2.metric("Metade central dos egressos", f"{_br(geral['p25'])} a {_br(geral['p75'])} semestres")
     m3.metric("Egressos", _n_rec)
     pg = pm.iloc[1:].dropna(subset=["mediana"]).sort_values("mediana")
+    if sel_area != "Todas as áreas":
+        pg = pg[pg["area"] == sel_area]
     fig = go.Figure(go.Scatter(
         x=pg["mediana"], y=pg["curso_hab"], mode="markers", showlegend=False,
         marker=dict(size=11, color=PALETA[0]),
@@ -1558,7 +1616,7 @@ if secao == "Perfil dos egressos":
     # valor da mediana à direita da barra, para não cobrir as linhas vizinhas
     fig.add_scatter(x=pg["p75"], y=pg["curso_hab"], mode="text", text="  " + pg["mediana"].map(_br),
                     textposition="middle right", hoverinfo="skip", showlegend=False)
-    fig.update_layout(height=max(380, len(pg) * 36), yaxis_title="",
+    fig.update_layout(height=max(240, 100 + len(pg) * 34), yaxis_title="",
                       xaxis_title="Semestres, do ingresso à saída")
     fig.update_xaxes(rangemode="tozero")
     st.plotly_chart(fig, use_container_width=True)
@@ -1571,30 +1629,33 @@ if secao == "Perfil dos egressos":
     if _sup:
         st.caption("Sem cálculo, por ter menos de 10 egressos: " + ", ".join(_sup) + ".")
 
-    st.markdown("---")
-    st.markdown("#### Ano de ingresso")
-    ig = AGREG["ingresso"]
-    _ops = ["Todas as licenciaturas"] + sorted(set(ig["grupo_tcc"]) - {"Todas as licenciaturas"})
-    sel_i = st.selectbox("Curso", _ops, key="perfil_ingresso")
-    gi = ig[ig["grupo_tcc"] == sel_i]
-    vis = gi[~gi["suprimido"]]
-    if vis.empty:
-        st.info("Todos os anos deste curso têm menos de 5 egressos.")
-    else:
-        fig = px.bar(vis, x="ano_ingresso", y="n", text="n", color_discrete_sequence=[PALETA[1]],
-                     labels={"ano_ingresso": "Ano de ingresso", "n": "Egressos"})
-        fig.update_layout(height=360)
-        fig.update_xaxes(tickmode="linear", dtick=1, tickangle=-45, tickformat="d")
-        st.plotly_chart(fig, use_container_width=True)
-    if gi["suprimido"].any():
-        st.caption("Anos com menos de 5 egressos, omitidos para proteger as pessoas: "
-                   + ", ".join(gi.loc[gi["suprimido"], "ano_ingresso"].astype(str)) + ".")
-    st.caption("Mostra quando entraram os egressos do recorte, não o total de ingressantes do "
-               "curso. A queda nos anos recentes é esperada: muitos ainda não concluíram.")
+    if "ingresso" in AGREG:  # só local: publicação ainda não autorizada
+        st.markdown("---")
+        st.markdown("#### Ano de ingresso")
+        ig = AGREG["ingresso"]
+        _ops = ["Todas as licenciaturas"] + sorted(set(ig["grupo_tcc"]) - {"Todas as licenciaturas"})
+        sel_i = st.selectbox("Curso", _ops, key="perfil_ingresso")
+        gi = ig[ig["grupo_tcc"] == sel_i]
+        vis = gi[~gi["suprimido"]]
+        if vis.empty:
+            st.info("Todos os anos deste curso têm menos de 5 egressos.")
+        else:
+            fig = px.bar(vis, x="ano_ingresso", y="n", text="n", color_discrete_sequence=[PALETA[1]],
+                         labels={"ano_ingresso": "Ano de ingresso", "n": "Egressos"})
+            fig.update_layout(height=360)
+            fig.update_xaxes(tickmode="linear", dtick=1, tickangle=-45, tickformat="d")
+            st.plotly_chart(fig, use_container_width=True)
+        if gi["suprimido"].any():
+            st.caption("Anos com menos de 5 egressos, omitidos para proteger as pessoas: "
+                       + ", ".join(gi.loc[gi["suprimido"], "ano_ingresso"].astype(str)) + ".")
+        st.caption("Mostra quando entraram os egressos do recorte, não o total de ingressantes do "
+                   "curso. A queda nos anos recentes é esperada: muitos ainda não concluíram.")
 
     st.markdown("---")
     st.markdown("#### Sexo, por curso")
     sx = AGREG["sexo"].copy()
+    if sel_area != "Todas as áreas":
+        sx = sx[sx["area"] == sel_area]
     _f, _t = int(sx["feminino"].sum()), int(sx["total_fonte"].sum())
     st.markdown(f"**{_f} mulheres e {_t - _f} homens**, em "
                 + f"{_t:,}".replace(",", ".") + " formados de 2015.1 a 2025.1 ("
@@ -1608,7 +1669,7 @@ if secao == "Perfil dos egressos":
         fig.add_bar(y=sx["rot"], x=p_, name=nome, orientation="h", marker_color=cor,
                     text=p_.map(lambda v: f"{v:.0f}%"), customdata=sx[col],
                     hovertemplate="<b>%{y}</b><br>" + nome + ": %{customdata}<extra></extra>")
-    fig.update_layout(barmode="stack", height=max(380, len(sx) * 32), xaxis_title="% dos formados",
+    fig.update_layout(barmode="stack", height=max(260, 130 + len(sx) * 30), xaxis_title="% dos formados",
                       yaxis_title="", legend_title="",
                       legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0,
                                   traceorder="normal"))

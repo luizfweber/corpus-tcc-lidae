@@ -11,13 +11,14 @@ egressos. Ele lê só os arquivos abaixo, em dados/canonico/:
   permanencia_agregado.csv   permanência por habilitação, saídas 2015.1 a 2025.1
   ingresso_agregado.csv      egressos por ano de ingresso (mesmo recorte)
   sexo_proeg.csv             formados por sexo e curso (tabela da PROEG)
+  perfil_area.csv            permanência e sexo por área e por percurso formativo
   agregados_meta.json        data e totais, para conferência
 
 Regras
 - Ingresso: primeiro semestre de `matriculas_validas` (provisório, até a DTI
   enviar o campo oficial). Ausente fica de fora: nunca imputar.
 - Permanência: semestres do calendário, do ingresso à saída, contando os dois.
-- Supressão: permanência só com 10 ou mais egressos; ingresso por curso e sexo
+- Supressão: contagem só com 5 ou mais; permanência só com 10 ou mais egressos; ingresso por curso e sexo
   só com 5 ou mais em cada célula.
 - Situação do TCC: nome do egresso = autor no corpus, no mesmo grupo de curso,
   sem acento e caixa. Rode de novo a cada importação do corpus.
@@ -42,6 +43,31 @@ PROEG = BASE.parents[3] / "Dados da pesquisa inicial - PROEG" / "TABELA DE GRADU
 
 INI, FIM = 2015.1, 2025.1
 MIN_PERMANENCIA, MIN_CELULA = 10, 5
+
+
+# Áreas: proposta da seção 5 de INSTRUCOES_VERIFICACAO_ACERVO_TCC.md (a validar
+# pela equipe). Insikiran e LEDUCARR entram na área da habilitação e também têm
+# percurso próprio, para não desaparecerem dentro das áreas.
+EDU, HUM = "Educação", "Ciências Humanas e Sociais"
+NAT, LIN = "Ciências da Natureza e Matemática", "Linguagens e Artes"
+AREAS = {
+    "Pedagogia": EDU, "História": HUM, "Geografia": HUM,
+    "Insikiran — Ciências Sociais": HUM, "LEDUCARR — Ciências Humanas e Sociais": HUM,
+    "Ciências Biológicas": NAT, "Química": NAT, "Matemática": NAT, "Física": NAT,
+    "Insikiran — Ciências da Natureza": NAT, "LEDUCARR — Ciências da Natureza e Matemática": NAT,
+    "Artes Visuais": LIN, "Música": LIN, "Insikiran — Comunicação e Artes": LIN,
+    "Letras — Português/Literatura": LIN, "Letras — Inglês": LIN, "Letras — Espanhol": LIN,
+    "Letras — Francês": LIN, "Letras — sem habilitação": LIN,
+    "Insikiran — sem habilitação": "Área não informada",
+}
+
+
+def percurso(curso_hab):
+    if curso_hab.startswith("Insikiran"):
+        return "Intercultural indígena (Insikiran)"
+    if curso_hab.startswith("LEDUCARR"):
+        return "Educação do campo (LEDUCARR)"
+    return "Demais licenciaturas"
 
 
 def fold(s):
@@ -146,6 +172,27 @@ def agregar_ingresso(r):
     return a
 
 
+def agregar_perfil(r, sexo):
+    """Permanência (DTI) e sexo (PROEG) por área e por percurso. As fontes são
+    diferentes: não há sexo por pessoa, logo não se cruza sexo com permanência."""
+    linhas = []
+    for tipo, f in (("Área", AREAS.__getitem__), ("Percurso formativo", percurso)):
+        sx = sexo.groupby(sexo["curso_hab"].map(f))[["feminino", "masculino", "total_fonte"]].sum()
+        for g, x in r.groupby(r["curso_hab"].map(f)):
+            q, ok = x["sem"].quantile([.25, .5, .75]), len(x) >= MIN_PERMANENCIA
+            linhas.append(dict(tipo=tipo, grupo=g, n_dti=len(x),
+                               p25=q[.25] if ok else None, mediana=q[.5] if ok else None,
+                               p75=q[.75] if ok else None,
+                               feminino=sx["feminino"].get(g), masculino=sx["masculino"].get(g),
+                               total_proeg=sx["total_fonte"].get(g)))
+    p = pd.DataFrame(linhas)
+    cols = ["feminino", "masculino", "total_proeg"]
+    p[cols] = p[cols].astype("Int64")
+    for t, x in p.groupby("tipo"):
+        assert x["n_dti"].sum() == len(r) and x["total_proeg"].sum() == sexo["total_fonte"].sum(), t
+    return p
+
+
 # nome na PROEG -> (rótulo, grupo). Libras, EaD e bacharelados ficam de fora.
 # LEDUCARR: os saldos acumulados da fonte não batem entre as abas, mas a soma dos
 # semestres (45 e 77) fica próxima da DTI (40 e 75). Aqui só se usam os semestres.
@@ -208,6 +255,10 @@ def main():
     sexo, avisos = ler_sexo()
     print(sexo.to_string(index=False), "\nSomas:", sexo[["total_fonte", "feminino", "masculino"]].sum().to_dict())
     print("Fonte não fecha:", avisos or "nenhum caso")
+    perfil = agregar_perfil(r, sexo)
+    print(perfil.to_string(index=False))
+    perm["area"], sexo["area"] = perm["curso_hab"].map(AREAS), sexo["curso_hab"].map(AREAS)
+    assert perm["area"].iloc[1:].notna().all() and sexo["area"].notna().all()
     sexo["suprimido"] = sexo[["feminino", "masculino"]].min(axis=1) < MIN_CELULA
     sexo.loc[sexo["suprimido"], ["feminino", "masculino"]] = None
     sexo[["feminino", "masculino"]] = sexo[["feminino", "masculino"]].astype("Int64")
@@ -223,7 +274,11 @@ def main():
                 egressos_base=len(d), egressos_com_saida=int(sit["n"].sum()),
                 egressos_recorte=int(d["recorte"].sum()))
     saidas = {"egressos_agregado.csv": sit, "permanencia_agregado.csv": perm,
-              "ingresso_agregado.csv": ing, "sexo_proeg.csv": sexo}
+              "ingresso_agregado.csv": ing, "sexo_proeg.csv": sexo,
+              "perfil_area.csv": perfil}
+    # grupos com menos de 5 egressos saem sem contagem
+    for t, col in ((perm, "n"), (perfil, "n_dti")):
+        t[col] = t[col].where(t[col] >= MIN_CELULA).astype("Int64")
     nomes = set(d["pessoa_nome"].map(fold)) | set(d["discente_matricula"])
     for arq, t in saidas.items():
         assert not any(fold(v) in nomes for v in t.astype(str).values.ravel()), f"dado pessoal em {arq}"
