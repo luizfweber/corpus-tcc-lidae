@@ -1,0 +1,190 @@
+grupo_tcc,ano_ingresso,n,suprimido
+Todas as licenciaturas,1990,,True
+Todas as licenciaturas,2003,6,False
+Todas as licenciaturas,2004,,True
+Todas as licenciaturas,2005,10,False
+Todas as licenciaturas,2006,5,False
+Todas as licenciaturas,2007,27,False
+Todas as licenciaturas,2008,33,False
+Todas as licenciaturas,2009,53,False
+Todas as licenciaturas,2010,53,False
+Todas as licenciaturas,2011,124,False
+Todas as licenciaturas,2012,142,False
+Todas as licenciaturas,2013,104,False
+Todas as licenciaturas,2014,171,False
+Todas as licenciaturas,2015,149,False
+Todas as licenciaturas,2016,142,False
+Todas as licenciaturas,2017,113,False
+Todas as licenciaturas,2018,103,False
+Todas as licenciaturas,2019,91,False
+Todas as licenciaturas,2020,62,False
+Todas as licenciaturas,2021,30,False
+Todas as licenciaturas,2022,,True
+Todas as licenciaturas,2023,,True
+Artes Visuais,2010,7,False
+Artes Visuais,2011,7,False
+Artes Visuais,2012,8,False
+Artes Visuais,2013,5,False
+Artes Visuais,2014,8,False
+Artes Visuais,2015,10,False
+Artes Visuais,2016,8,False
+Artes Visuais,2017,5,False
+Artes Visuais,2018,5,False
+Artes Visuais,2019,,True
+Artes Visuais,2020,,True
+Artes Visuais,2021,,True
+Ciências Biológicas,2008,,True
+Ciências Biológicas,2009,,True
+Ciências Biológicas,2010,,True
+Ciências Biológicas,2011,12,False
+Ciências Biológicas,2012,9,False
+Ciências Biológicas,2013,9,False
+Ciências Biológicas,2014,8,False
+Ciências Biológicas,2015,7,False
+Ciências Biológicas,2016,11,False
+Ciências Biológicas,2017,8,False
+Ciências Biológicas,2018,5,False
+Ciências Biológicas,2019,10,False
+Ciências Biológicas,2020,5,False
+Física,2007,,True
+Física,2008,,True
+Física,2009,,True
+Física,2010,,True
+Física,2011,,True
+Física,2012,,True
+Física,2014,,True
+Física,2015,,True
+Física,2016,,True
+Física,2018,,True
+Física,2019,,True
+Física,2020,,True
+Física,2021,,True
+Geografia,2004,,True
+Geografia,2005,,True
+Geografia,2006,,True
+Geografia,2007,,True
+Geografia,2008,,True
+Geografia,2009,7,False
+Geografia,2010,13,False
+Geografia,2011,16,False
+Geografia,2012,11,False
+Geografia,2013,7,False
+Geografia,2014,9,False
+Geografia,2015,10,False
+Geografia,2016,14,False
+Geografia,2017,9,False
+Geografia,2018,,True
+Geografia,2019,8,False
+Geografia,2020,,True
+Geografia,2021,,True
+Geografia,2022,,True
+História,1990,,True
+História,2005,,True
+História,2007,5,False
+História,2008,13,False
+História,2009,13,False
+História,2010,15,False
+História,2011,12,False
+História,2012,19,False
+História,2013,17,False
+História,2014,14,False
+História,2015,13,False
+História,2016,7,False
+História,2017,10,False
+História,2018,12,False
+História,2019,7,False
+História,2020,5,False
+História,2021,,True
+Insikiran,2003,5,False
+Insikiran,2005,8,False
+Insikiran,2007,15,False
+Insikiran,2009,16,False
+Insikiran,2011,34,False
+Insikiran,2012,50,False
+Insikiran,2013,12,False
+Insikiran,2014,33,False
+Insikiran,2015,35,False
+Insikiran,2016,34,False
+Insikiran,2017,32,False
+Insikiran,2018,21,False
+Insikiran,2019,19,False
+Insikiran,2020,16,False
+Insikiran,2021,,True
+Insikiran,2023,,True
+LEDUCARR,2011,14,False
+LEDUCARR,2014,34,False
+LEDUCARR,2015,15,False
+LEDUCARR,2016,21,False
+LEDUCARR,2018,14,False
+LEDUCARR,2019,13,False
+LEDUCARR,2021,,True
+Letras,1990,,True
+Letras,2006,,True
+Letras,2007,,True
+Letras,2008,,True
+Letras,2009,,True
+Letras,2010,,True
+Letras,2011,10,False
+Letras,2012,15,False
+Letras,2013,14,False
+Letras,2014,19,False
+Letras,2015,16,False
+Letras,2016,17,False
+Letras,2017,16,False
+Letras,2018,10,False
+Letras,2019,11,False
+Letras,2020,8,False
+Letras,2021,,True
+Letras,2022,,True
+Matemática,2007,,True
+Matemática,2009,,True
+Matemática,2010,,True
+Matemática,2011,5,False
+Matemática,2012,,True
+Matemática,2013,7,False
+Matemática,2014,,True
+Matemática,2015,,True
+Matemática,2016,7,False
+Matemática,2017,5,False
+Matemática,2018,5,False
+Matemática,2019,,True
+Matemática,2020,8,False
+Música,2013,14,False
+Música,2014,8,False
+Música,2015,,True
+Música,2016,,True
+Música,2017,,True
+Música,2018,,True
+Música,2019,,True
+Música,2020,,True
+Pedagogia,2007,,True
+Pedagogia,2008,,True
+Pedagogia,2009,7,False
+Pedagogia,2010,7,False
+Pedagogia,2011,6,False
+Pedagogia,2012,19,False
+Pedagogia,2013,17,False
+Pedagogia,2014,26,False
+Pedagogia,2015,22,False
+Pedagogia,2016,13,False
+Pedagogia,2017,21,False
+Pedagogia,2018,17,False
+Pedagogia,2019,14,False
+Pedagogia,2020,8,False
+Pedagogia,2021,7,False
+Pedagogia,2022,,True
+Pedagogia,2023,,True
+Química,2003,,True
+Química,2006,,True
+Química,2007,,True
+Química,2008,,True
+Química,2010,,True
+Química,2011,6,False
+Química,2012,6,False
+Química,2013,,True
+Química,2014,5,False
+Química,2015,10,False
+Química,2016,,True
+Química,2017,5,False
+Química,2018,6,False
+Química,2021,,True

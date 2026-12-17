@@ -43,8 +43,8 @@ Os cinco arquivos de totais são **gerados** por `gerar_agregados_dti.py`. Nenhu
 linha é uma pessoa (decisão do coordenador, 17/12/2026). Rode de novo a cada
 importação do corpus ou base nova da DTI.
 
-Permanência e sexo são publicados, só em totais (decisão do coordenador, 17/12/2026).
-O ano de ingresso (`ingresso_agregado.csv`) não é versionado: fica só no Drive.
+Permanência, sexo e ano de ingresso são publicados, só em totais (decisão do
+coordenador, 17/12/2026). Contagens abaixo de 5 ficam ocultas.
 
 O painel lê `outputs/publico/corpus_painel.csv`, com o autor por sigla, gerado por
 `gerar_corpus_publico.py` depois de `analise_corpus.py`. O corpus com nomes, os

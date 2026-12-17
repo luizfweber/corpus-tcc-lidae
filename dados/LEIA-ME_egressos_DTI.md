@@ -106,6 +106,36 @@ egressos de Letras "Português/Inglês" (habilitação sem correspondência na s
 entraram como **linha nova** marcada, sem forçar numa habilitação existente (§2).
 Backup em `outputs/backups/egressos_serie_historica_pre_2025.2_*.csv`.
 
+## Semestre de ingresso derivado (17/12/2026)
+
+**Regra (decisão do coordenador):** o ingresso é o primeiro semestre listado em
+`matriculas_validas`. É provisória, até a DTI enviar o campo oficial. Script:
+`gerar_ingresso_dti.py`. Saída: `_pessoais/ingresso_derivado_licenciaturas.csv`.
+
+| Conferência (por matrícula) | Todas | Saída de 2015.1 a 2025.1 |
+|---|--:|--:|
+| Egressos | 5.273 | 1.428 |
+| Com ingresso derivado | 4.492 | 1.428 |
+| Ingresso posterior à saída | 38 | 0 |
+| Comparáveis com o ano no início da matrícula | 3.947 | 927 |
+| Mesmo ano | 3.335 (84,5%) | 892 (96,2%) |
+
+No recorte, as 35 diferenças são de um ano. Os 781 sem ingresso têm lista vazia na
+fonte e não foram imputados. Fora do recorte, usar com cautela. Quem reingressou
+com nova matrícula pode aparecer com a entrada mais recente.
+
+### Marcação do que precisa de verificação posterior
+
+| `situacao_ingresso` | Significado | Todas | Recorte |
+|---|---|--:|--:|
+| `provisório` | Regra aplicada, sem conflito. Falta a confirmação da DTI | 3.854 | 1.393 |
+| `conferir` | Conflito com a saída ou com o ano da matrícula | 638 | 35 |
+| `ausente` | Lista vazia na fonte | 781 | 0 |
+
+`verificar_motivos` diz o que conferir em cada linha, inclusive saída, habilitação e
+grau do curso. Vazio não significa dado confirmado: o ingresso segue provisório.
+A lista geral de pendências está em `DIAGNOSTICO_ACERVO_TCC.md`, seção 6.
+
 ## Próximos passos (combinados em 10/07/2026)
 
 - [ ] Ajustar/normalizar os dados com o pesquisador (nomes de curso, de/para)

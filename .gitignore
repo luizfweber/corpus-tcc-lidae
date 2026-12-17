@@ -33,6 +33,3 @@ outputs/relatorio_*.xlsx
 outputs/relatorio_*.csv
 outputs/relatorio_consolidacao.txt
 dados/canonico/egressos_publico.csv
-
-# Ano de ingresso: só local (permanência e sexo foram liberados em 17/12/2026)
-dados/canonico/ingresso_agregado.csv

@@ -471,8 +471,8 @@ def carregar_agregados(chave: str = ""):
     if not AGREGADOS_META.exists() or not (CANON / "egressos_agregado.csv").exists():
         return None
     out = {"situacao": pd.read_csv(CANON / "egressos_agregado.csv")}
-    # perfil: permanência e sexo são públicos, só em totais (decisão do coordenador,
-    # 17/12/2026). O ano de ingresso fica só no computador da equipe
+    # perfil (permanência, sexo e ingresso): público, só em totais
+    # (decisão do coordenador, 17/12/2026)
     for k, a in (("permanencia", "permanencia_agregado.csv"),
                  ("ingresso", "ingresso_agregado.csv"), ("sexo", "sexo_proeg.csv"),
                  ("area", "perfil_area.csv")):
@@ -1525,7 +1525,7 @@ if secao == "Registros faltantes":
                "pessoas; a aba Cobertura de Coleta conta TCCs, e por isso os números diferem.")
     st.caption(NOTA_HABILITACAO)
 
-# Aba: Perfil dos egressos (permanência e sexo; só totais)
+# Aba: Perfil dos egressos (permanência, sexo e ingresso; só totais)
 if secao == "Perfil dos egressos":
     st.subheader("Perfil dos egressos das licenciaturas")
     if AGREG is None:
@@ -1629,7 +1629,7 @@ if secao == "Perfil dos egressos":
     if _sup:
         st.caption("Sem cálculo, por ter menos de 10 egressos: " + ", ".join(_sup) + ".")
 
-    if "ingresso" in AGREG:  # só local: publicação ainda não autorizada
+    if "ingresso" in AGREG:
         st.markdown("---")
         st.markdown("#### Ano de ingresso")
         ig = AGREG["ingresso"]
